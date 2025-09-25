@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+</head>
+
+<body>
+  
+</body>
+
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Assist - Emergency Help System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color:#fff;
+            min-height:100vh;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            padding:20px;
+        }
+        @keyframes gradientBG {
+            0%{background-position:0% 50%;}
+            50%{background-position:100% 50%;}
+            100%{background-position:0% 50%;}
+        }
+        .container { width:100%; max-width:800px; padding:20px; text-align:center; position:relative; }
+        .header { margin-bottom:30px; position:relative; }
+        .logo {
+            width:120px; height:120px;
+            background: rgba(255,255,255,0.2);
+            border-radius:50%;
+            display:flex; justify-content:center; align-items:center;
+            margin:0 auto 20px;
+            box-shadow:0 5px 15px rgba(0,0,0,0.3);
+        }
+        .logo i { font-size:50px; color:#fff; }
+        h1 { font-size:2.8rem; margin-bottom:10px; text-shadow:2px 2px 4px rgba(0,0,0,0.3); }
+        .subtitle { font-size:1.2rem; opacity:0.9; margin-bottom:30px; }
+        .voice-section {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius:20px;
+            padding:30px;
+            margin-bottom:30px;
+            box-shadow:0 8px 32px rgba(0,0,0,0.2);
+        }
+        .voice-button {
+            width:120px; height:120px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius:50%;
+            display:flex; justify-content:center; align-items:center;
+            margin:0 auto 20px;
+            cursor:pointer;
+            transition: all 0.3s ease;
+            box-shadow:0 5px 15px rgba(238,90,36,0.4);
+            border:none;
+        }
+        .voice-button:hover {
+            transform: scale(1.05);
+            box-shadow:0 8px 25px rgba(238,90,36,0.6);
+        }
+        .voice-button.listening {
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%{transform:scale(1);}
+            50%{transform:scale(1.1);}
+            100%{transform:scale(1);}
+        }
+        .voice-button i { font-size:40px; color:white; }
+        .voice-status { font-size:1.2rem; margin:15px 0; min-height:30px; }
+        .command-feedback {
+            background: rgba(255,255,255,0.1);
+            border-radius:15px;
+            padding:15px;
+            margin:20px 0;
+            min-height:60px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        .contact-list {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius:20px;
+            padding:25px;
+            margin-bottom:30px;
+            box-shadow:0 8px 32px rgba(0,0,0,0.2);
+        }
+        .contact-list h2 { margin-bottom:20px; font-size:1.8rem; }
+        .contact-group { margin-bottom:25px; }
+        .contact-group h3 { margin-bottom:15px; color:#ffdd59; font-size:1.3rem; }
+        .contact { display:flex; justify-content:space-between; padding:12px 15px; background: rgba(255,255,255,0.1); border-radius:10px; margin-bottom:10px; transition: all 0.3s ease; }
+        .contact:hover { background: rgba(255,255,255,0.2); transform: translateX(5px); }
+        .instructions { background: rgba(0,0,0,0.3); border-radius:15px; padding:20px; margin-top:20px; }
+        .instructions h3 { margin-bottom:15px; color:#ffdd59; }
+        .instructions ul { text-align:left; list-style-type:none; }
+        .instructions li { margin-bottom:10px; padding-left:25px; position:relative; }
+        .instructions li:before { content:"•"; color:#ffdd59; font-size:20px; position:absolute; left:0; top:-3px; }
+        .footer { margin-top:30px; opacity:0.8; font-size:0.9rem; }
+
+        /* Login/Signup menu */
+        .menu i { cursor:pointer; font-size:25px; position:absolute; top:20px; right:20px; }
+        #menuDropdown { display:none; position:absolute; top:50px; right:20px; background: rgba(0,0,0,0.8); border-radius:10px; padding:10px; width:150px; }
+        #menuDropdown button { width:100%; margin-bottom:5px; padding:8px; border:none; border-radius:5px; cursor:pointer; background:#1a73e8; color:white; }
+        #authModal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); justify-content:center; align-items:center; }
+        #authModal div { background:#fff; color:#000; padding:20px; border-radius:15px; width:300px; position:relative; }
+        #authModal #closeModal { position:absolute; top:10px; right:15px; cursor:pointer; font-size:20px; }
+        #authModal input { width:100%; padding:8px; margin-bottom:10px; border-radius:5px; border:1px solid #ccc; }
+        #authModal button { width:100%; padding:10px; border:none; background:#1a73e8; color:white; border-radius:5px; cursor:pointer; }
+        @media (max-width:600px){
+            h1{ font-size:2.2rem; }
+            .subtitle{ font-size:1rem; }
+            .voice-section, .contact-list{ padding:20px; }
+            .voice-button{ width:100px; height:100px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-assistive-listening-systems"></i>
+            </div>
+            <h1>HelpMate</h1>
+            <p class="subtitle">Emergency help with voice commands</p>
+
+            <!-- Three dots menu -->
+            <div class="menu">
+                <i class="fas fa-ellipsis-v" id="menuDots"></i>
+                <div id="menuDropdown">
+                    <button id="loginBtn">Login</button>
+                    <button id="signupBtn">Signup</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voice Section -->
+        <div class="voice-section">
+            <button class="voice-button" id="voiceButton">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <p class="voice-status" id="voiceStatus">Tap and say "Help" to activate</p>
+            <div class="command-feedback" id="commandFeedback">Ready to listen for your command...</div>
+        </div>
+
+        <!-- Contact List -->
+        <div class="contact-list">
+            <h2>Emergency Contacts</h2>
+
+            <div class="contact-group" data-group="emergency">
+                <h3>Emergency Services</h3>
+                <div class="contact"><span>Police</span><span>100</span></div>
+                <div class="contact"><span>Ambulance</span><span>108</span></div>
+                <div class="contact"><span>Fire Department</span><span>101</span></div>
+            </div>
+
+            <div class="contact-group" data-group="family">
+                <h3>Family Members</h3>
+                <div class="contact"><span>Mom</span><span>+91 XXXXXXX123</span></div>
+                <div class="contact"><span>Dad</span><span>+91 XXXXXXX456</span></div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <h3>How to use:</h3>
+            <ul>
+                <li>Tap the microphone button and say "Help" in English or Hindi</li>
+                <li>The system will automatically call emergency services (simulated for demo; on mobile, integrate with phone API for real calls)</li>
+                <li>Your family members will also be notified</li>
+                <li>For testing, the calls are simulated but would work on a real device with proper permissions</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            <p>HelpMate &copy; 2025 | Your safety is our priority</p>
+        </div>
+    </div>
+
+    <!-- Login/Signup Modal -->
+    <div id="authModal">
+        <div>
+            <span id="closeModal">&times;</span>
+            <h3 id="authTitle">Login</h3>
+            <input type="text" id="username" placeholder="Username">
+            <input type="password" id="password" placeholder="Password">
+            <button id="authSubmit">Submit</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            const voiceButton = document.getElementById('voiceButton');
+            const voiceStatus = document.getElementById('voiceStatus');
+            const commandFeedback = document.getElementById('commandFeedback');
+
+            // Speech recognition
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if(!SpeechRecognition){
+                voiceStatus.textContent = "Speech recognition not supported in this browser";
+                voiceButton.disabled = true;
+                return;
+            }
+            const recognition = new SpeechRecognition();
+            recognition.continuous = false; // Keeps it as single utterance for emergency trigger
+            recognition.lang = 'en-US'; // You can add 'hi-IN' for Hindi support if needed
+            let isListening = false;
+
+            voiceButton.addEventListener('click', function(){
+                if(isListening){
+                    recognition.stop();
+                    voiceButton.classList.remove('listening');
+                    voiceStatus.textContent = "Speech recognition stopped";
+                    isListening = false;
+                } else{
+                    recognition.start();
+                    voiceButton.classList.add('listening');
+                    voiceStatus.textContent = "Listening... Say 'Help' now";
+                    commandFeedback.textContent = "Listening...";
+                    isListening = true;
+                }
+            });
+
+            recognition.onresult = function(event){
+                const transcript = event.results[0][0].transcript.toLowerCase();
+                commandFeedback.textContent = `You said: "${transcript}"`;
+                if(transcript.includes('help') || transcript.includes('मदद')){ // Added Hindi support for "मदद" (madad)
+                    voiceStatus.textContent = "Emergency help activated! (Speech stopped after detection for safety)";
+                    voiceButton.classList.remove('listening');
+                    isListening = false;
+                    // Explicitly stop recognition to prevent issues
+                    recognition.stop();
+                    simulateEmergencyCall();
+                    simulateFamilyCalls();
+                } else{
+                    voiceStatus.textContent = "Command not recognized. Please say 'Help' or 'मदद'";
+                    setTimeout(()=>{
+                        voiceStatus.textContent = "Tap and say 'Help' to activate";
+                        commandFeedback.textContent = "Ready to listen for your command...";
+                    },3000);
+                }
+            };
+
+            recognition.onerror = function(event){
+                voiceStatus.textContent = "Error occurred in recognition: " + event.error;
+                voiceButton.classList.remove('listening');
+                isListening = false;
+            };
+
+            recognition.onend = function(){
+                if(isListening){
+                    voiceButton.classList.remove('listening');
+                    voiceStatus.textContent = "Speech recognition ended. Tap to listen again.";
+                    isListening = false;
+                }
+            };
+
+            function simulateEmergencyCall(){
+                // Indian emergency numbers: Police (100), Ambulance (108), Fire (101)
+                const emergencyServices = [
+                    { name: 'Police', number: '100' },
+                    { name: 'Ambulance', number: '108' },
+                    { name: 'Fire Department', number: '101' }
+                ];
+                commandFeedback.innerHTML = ''; // Clear previous feedback
+                emergencyServices.forEach((service, index) => {
+                    setTimeout(() => {
+                        commandFeedback.innerHTML += `Calling ${service.name}: ${service.number} <br>`;
+                        // Simulate "call" with a ring animation or sound if desired
+                        if (index === emergencyServices.length - 1) {
+                            setTimeout(() => {
+                                commandFeedback.innerHTML += "<br>All emergency services notified! (Simulated - In real app, use Web Telephony API or mobile integration for actual calls)";
+                            }, 1000);
+                        }
+                    }, index * 2000);
+                });
+            }
+
+            function simulateFamilyCalls(){
+                const familyNumbers = ['Mom: +91 XXXXXXX123','Dad: +91 XXXXXXX456','Sister: +91 XXXXXXX789'];
+                familyNumbers.forEach((contact, index) => {
+                    setTimeout(() => {
+                        commandFeedback.innerHTML += `Notifying ${contact} <br>`;
+                        if (index === familyNumbers.length - 1) {
+                            setTimeout(() => {
+                                commandFeedback.innerHTML += "<br>All family members notified!";
+                            }, 1000);
+                        }
+                    }, 6000 + index * 2000);
+                });
+            }
+
+            // Three dots menu
+            const menuDots = document.getElementById('menuDots');
+            const menuDropdown = document.getElementById('menuDropdown');
+            const authModal = document.getElementById('authModal');
+            const authTitle = document.getElementById('authTitle');
+            const closeModal = document.getElementById('closeModal');
+            const loginBtn = document.getElementById('loginBtn');
+            const signupBtn = document.getElementById('signupBtn');
+
+            menuDots.addEventListener('click', () => {
+                menuDropdown.style.display = menuDropdown.style.display === 'none' ? 'block' : 'none';
+            });
+
+            loginBtn.addEventListener('click', () => {
+                authTitle.textContent = "Login";
+                authModal.style.display = 'flex';
+                menuDropdown.style.display = 'none';
+            });
+
+            signupBtn.addEventListener('click', () => {
+                authTitle.textContent = "Signup";
+                authModal.style.display = 'flex';
+                menuDropdown.style.display = 'none';
+            });
+
+            closeModal.addEventListener('click', () => {
+                authModal.style.display = 'none';
+            });
+
+            // Close modal on outside click
+            window.addEventListener('click', (e) => {
+                if (e.target === authModal) {
+                    authModal.style.display = 'none';
+                }
+            });
+
+            // Basic auth submit (placeholder - add real logic)
+            document.getElementById('authSubmit').addEventListener('click', () => {
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                if (username && password) {
+                    alert(`Logged in as ${username} (Demo - Add real authentication)`);
+                    authModal.style.display = 'none';
+                } else {
+                    alert('Please enter username and password');
+                }
+            });
+
+            // Editable contacts
+            function addContact(groupName){
+                const name = prompt("Enter contact name:");
+                const number = prompt("Enter contact number:");
+                if(name && number){
+                    const group = document.querySelector(`.contact-group[data-group='${groupName}']`);
+                    const div = document.createElement('div');
+                    div.classList.add('contact');
+                    div.innerHTML = `<span>${name}</span><span>${number}</span>`;
+                    group.appendChild(div);
+                }
+            }
+
+            document.querySelectorAll('.contact-group').forEach(group => {
+                const btn = document.createElement('button');
+                btn.textContent = "Add Contact";
+                btn.style.marginTop = "10px";
+                btn.style.padding = "5px 10px";
+                btn.style.border = "none";
+                btn.style.borderRadius = "5px";
+                btn.style.cursor = "pointer";
+                btn.style.background = "#ff6b6b";
+                btn.style.color = "#fff";
+                btn.addEventListener('click', () => addContact(group.dataset.group));
+                group.appendChild(btn);
+            });
+
+        });
+    </script>
+</body>
+</html>
